@@ -1,98 +1,136 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Color, Layout, Space, Type } from '@/constants/theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+type DetailRowProps = {
+  label: string;
+  value: string;
+  tabular?: boolean;
+  last?: boolean;
+};
+
+export default function Index() {
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <SafeAreaView style={styles.screen}>
+      <View style={styles.header}>
+        <View style={styles.headerInner}>
+          <Text style={styles.location}>Hồ sơ sinh viên</Text>
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.identity}>
+          <Text style={styles.fieldLabel}>Họ và Tên</Text>
+          <Text style={styles.name}>Trần Tây</Text>
+        </View>
+
+        <View style={styles.panel}>
+          <DetailRow label="MSSV" value="124000095" tabular />
+          <DetailRow label="Lớp" value="24AI111" />
+          <DetailRow label="Trường" value="Đại Học Lạc Hồng" last />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-export default function HomeScreen() {
+function DetailRow({ label, value, tabular = false, last = false }: DetailRowProps) {
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <View style={[styles.row, last && styles.lastRow]}>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <Text style={[styles.rowValue, tabular && styles.tabularValue]}>{value}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: Color.canvas,
+  },
+  header: {
+    borderBottomWidth: Layout.borderWidth,
+    borderBottomColor: Color.border,
+    backgroundColor: Color.canvas,
+  },
+  headerInner: {
+    width: '100%',
+    maxWidth: Layout.contentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: Space.x6,
+    paddingVertical: Space.x5,
+  },
+  location: {
+    fontFamily: Type.family,
+    fontSize: Type.size.caption,
+    fontWeight: Type.weight.bold,
+    lineHeight: Type.lineHeight.caption,
+    letterSpacing: Type.tracking.wide,
+    color: Color.accent,
+  },
+  content: {
+    width: '100%',
+    maxWidth: Layout.contentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: Space.x6,
+    paddingTop: Space.x8,
+    paddingBottom: Space.x16,
+  },
+  identity: {
+    paddingBottom: Space.x8,
+  },
+  fieldLabel: {
+    fontFamily: Type.family,
+    fontSize: Type.size.caption,
+    fontWeight: Type.weight.regular,
+    lineHeight: Type.lineHeight.caption,
+    color: Color.textSecondary,
+  },
+  name: {
+    fontFamily: Type.family,
+    fontSize: Type.size.display,
+    fontWeight: Type.weight.bold,
+    lineHeight: Type.lineHeight.display,
+    letterSpacing: Type.tracking.tight,
+    color: Color.text,
+    marginTop: Space.x2,
+  },
+  panel: {
+    backgroundColor: Color.surface,
+    borderWidth: Layout.borderWidth,
+    borderColor: Color.borderSubtle,
+    borderRadius: Layout.radius,
+  },
+  row: {
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    gap: Space.x4,
+    paddingVertical: Space.x5,
+    paddingHorizontal: Space.x6,
+    borderBottomWidth: Layout.borderWidth,
+    borderBottomColor: Color.borderSubtle,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  lastRow: {
+    borderBottomWidth: 0,
+  },
+  rowLabel: {
+    width: Space.x16 + Space.x8,
+    fontFamily: Type.family,
+    fontSize: Type.size.caption,
+    fontWeight: Type.weight.regular,
+    lineHeight: Type.lineHeight.caption,
+    color: Color.textSecondary,
+  },
+  rowValue: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    fontFamily: Type.family,
+    fontSize: Type.size.value,
+    fontWeight: Type.weight.bold,
+    lineHeight: Type.lineHeight.value,
+    color: Color.text,
   },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  tabularValue: {
+    fontVariant: ['tabular-nums'],
   },
 });
